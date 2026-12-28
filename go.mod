@@ -8,7 +8,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/huh v1.0.1
 	github.com/charmbracelet/lipgloss v1.1.1
-	github.com/charmbracelet/x/ansi v0.12.0
+	github.com/charmbracelet/x/ansi v0.12.1
 	github.com/kevinburke/ssh_config v1.6.0
 	github.com/stretchr/testify v1.12.1
 )
