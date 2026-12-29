@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"reflect"
+	"slices"
 	"strings"
 	"tusshi/internal/utils"
 
@@ -42,16 +42,7 @@ func (m *Manager) AddHost(targetFile string, h *Host) error {
 
 	var newASTHost *ssh_config.Host
 	for _, astHost := range decoded.Hosts {
-		val := reflect.ValueOf(astHost)
-		isImplicit := false
-		if val.Kind() == reflect.Pointer && !val.IsNil() {
-			elem := val.Elem()
-			implicitField := elem.FieldByName("implicit")
-			if implicitField.IsValid() && implicitField.Kind() == reflect.Bool && implicitField.Bool() {
-				isImplicit = true
-			}
-		}
-		if !isImplicit && len(astHost.Patterns) > 0 {
+		if !isImplicitHost(astHost) && len(astHost.Patterns) > 0 {
 			newASTHost = astHost
 			break
 		}
@@ -78,16 +69,7 @@ func (m *Manager) AddServiceHost(h *Host) error {
 
 	var newASTHost *ssh_config.Host
 	for _, astHost := range decoded.Hosts {
-		val := reflect.ValueOf(astHost)
-		isImplicit := false
-		if val.Kind() == reflect.Pointer && !val.IsNil() {
-			elem := val.Elem()
-			implicitField := elem.FieldByName("implicit")
-			if implicitField.IsValid() && implicitField.Kind() == reflect.Bool && implicitField.Bool() {
-				isImplicit = true
-			}
-		}
-		if !isImplicit && len(astHost.Patterns) > 0 {
+		if !isImplicitHost(astHost) && len(astHost.Patterns) > 0 {
 			newASTHost = astHost
 			break
 		}
@@ -112,69 +94,33 @@ func (m *Manager) AddServiceHost(h *Host) error {
 }
 
 // UpdateHost edits an existing Host block matched by its original alias.
-// It preserves formatting, comments, and other unrecognized nodes in the block.
+// Only the managed options and tags of h are applied: an empty value removes the option, while
+// ProxyJump and ForwardAgent are left alone when missing from h.Properties. All other nodes and
+// the other aliases on the Host line are preserved.
 func (m *Manager) UpdateHost(originalAlias string, h *Host) error {
-	targetIdx := -1
-	var targetCfg *ssh_config.Config
-	var targetFile string
-
-	for filePath, cfg := range m.Configs {
-		for i, astHost := range cfg.Hosts {
-			for _, pat := range astHost.Patterns {
-				if pat.String() == originalAlias {
-					targetIdx = i
-					targetCfg = cfg
-					targetFile = filePath
-					break
-				}
-			}
-			if targetIdx != -1 {
-				break
-			}
-		}
-	}
-
-	if targetIdx == -1 {
+	astHost, filePath := m.findHostBlock(originalAlias)
+	if astHost == nil {
 		return fmt.Errorf("host alias %q not found", originalAlias)
 	}
 
-	hostBlockStr := buildHostString(h)
-	decoded, err := ssh_config.Decode(strings.NewReader(hostBlockStr))
+	pattern, err := ssh_config.NewPattern(h.Alias)
+	if err != nil {
+		return err
+	}
+	nodes, err := m.mergeManagedOptions(astHost.Nodes, h)
 	if err != nil {
 		return err
 	}
 
-	var newASTHost *ssh_config.Host
-	for _, astHost := range decoded.Hosts {
-		val := reflect.ValueOf(astHost)
-		isImplicit := false
-		if val.Kind() == reflect.Pointer && !val.IsNil() {
-			elem := val.Elem()
-			implicitField := elem.FieldByName("implicit")
-			if implicitField.IsValid() && implicitField.Kind() == reflect.Bool && implicitField.Bool() {
-				isImplicit = true
-			}
-		}
-		if !isImplicit && len(astHost.Patterns) > 0 {
-			newASTHost = astHost
-			break
-		}
-	}
-
-	if newASTHost != nil {
-		// why: user comments must be preserved inside the edited host block to prevent data loss
-		for _, node := range targetCfg.Hosts[targetIdx].Nodes {
-			if _, isComment := node.(*ssh_config.Empty); isComment {
-				newASTHost.Nodes = append(newASTHost.Nodes, node)
-			}
-		}
-		if err := UpdateASTHostTags(newASTHost, h.Tags); err != nil {
+	astHost.Patterns[patternIndex(astHost, originalAlias)] = pattern
+	astHost.Nodes = nodes
+	// Why: rewriting unchanged tags would replace comments that merely contain a hashtag.
+	if !slices.Equal(ExtractTagsFromNodes(nodes), h.Tags) {
+		if err := UpdateASTHostTags(astHost, h.Tags); err != nil {
 			return err
 		}
-		targetCfg.Hosts[targetIdx] = newASTHost
 	}
-
-	return m.SaveFile(targetFile)
+	return m.SaveFile(filePath)
 }
 
 // DeleteHost removes a Host entry matched by its pattern from its respective file.

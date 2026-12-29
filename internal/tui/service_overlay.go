@@ -28,6 +28,8 @@ func (c *cmdContext) OpenServiceForm(action string, targetHost *config.Host) {
 		state.HostAlias = targetHost.Alias
 		state.HostName = targetHost.Name
 		state.HostUser = targetHost.User
+		state.Port = targetHost.Port
+		state.Tags = targetHost.Tags
 		state.KeyPath = targetHost.IdentityFile
 		state.KeySource = keySourceExisting
 		if preset, ok := ssh.FindPreset(targetHost.Alias); ok {
@@ -174,8 +176,9 @@ func (m *Model) executeServiceFormSubmit(s *ServiceFormState) {
 		Name:         s.HostName,
 		User:         s.HostUser,
 		IdentityFile: keyPath,
+		Port:         s.Port,
+		Tags:         s.Tags,
 		IsService:    true,
-		Properties:   make(map[string]string),
 	}
 
 	var err error

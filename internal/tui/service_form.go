@@ -32,6 +32,10 @@ type ServiceFormState struct {
 	HostName      string
 	HostUser      string
 
+	// Port and Tags are not editable in the form, they are carried over so an edit keeps them.
+	Port string
+	Tags []string
+
 	lastPreset  string
 	lastKeyType string
 }
