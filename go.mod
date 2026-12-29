@@ -2,6 +2,8 @@ module github.com/dotsem/tuSSHi
 
 go 1.26.3
 
+toolchain go1.26.12
+
 require (
 	github.com/atotto/clipboard v0.1.4
 	github.com/charmbracelet/bubbles v1.0.1
