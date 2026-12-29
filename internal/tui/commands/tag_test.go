@@ -33,6 +33,7 @@ func (m *mockContext) OpenServiceForm(_ string, _ *config.Host)      {}
 func (m *mockContext) OpenServiceEdit(_ string)                      {}
 func (m *mockContext) DeleteService(_ string)                        {}
 func (m *mockContext) OpenServices()                                 {}
+func (m *mockContext) OpenAgentPicker()                              {}
 func (m *mockContext) GetSelectedHost() *config.Host                 { return m.selectedHost }
 func (m *mockContext) GetManager() *config.Manager                   { return m.mgr }
 func (m *mockContext) Confirm(_, _ string, _ bool, onConfirm func()) { onConfirm() }

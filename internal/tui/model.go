@@ -170,7 +170,7 @@ func (m *Model) Reload() {
 		if f == m.Manager.PrimaryPath {
 			hasConnections := false
 			for _, h := range m.Hosts {
-				if h.SourceFile == f {
+				if h.SourceFile == f && !h.IsWildcard {
 					hasConnections = true
 					break
 				}

@@ -3,12 +3,13 @@ package config
 import "strings"
 
 const (
-	keyHostName     = "HostName"
-	keyUser         = "User"
-	keyPort         = "Port"
-	keyIdentityFile = "IdentityFile"
-	keyForwardAgent = "ForwardAgent"
-	keyProxyJump    = "ProxyJump"
+	keyHostName      = "HostName"
+	keyUser          = "User"
+	keyPort          = "Port"
+	keyIdentityFile  = "IdentityFile"
+	keyForwardAgent  = "ForwardAgent"
+	keyProxyJump     = "ProxyJump"
+	keyIdentityAgent = "IdentityAgent"
 )
 
 // managedKeys lists the options the host form edits, in the order new ones are written.
