@@ -1,4 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>dotactions/renovate-config"]
+  "extends": ["github>dotactions/renovate-config"],
+  "packageRules": [
+    {
+      "description": "Majors of these live under charm.land, and Renovate can't change a module's path",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["github.com/charmbracelet/{bubbletea,bubbles,lipgloss,huh}"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
 }
