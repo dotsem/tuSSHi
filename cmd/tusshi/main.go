@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"tusshi/internal/config"
-	"tusshi/internal/tui"
+	"github.com/dotsem/tuSSHi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/tui"
 
 	tea "github.com/charmbracelet/bubbletea"
 )

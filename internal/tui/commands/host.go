@@ -2,8 +2,8 @@ package commands
 
 import (
 	"fmt"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
 	"path/filepath"
-	"tusshi/internal/tui/components"
 )
 
 type newHostCmd struct{}

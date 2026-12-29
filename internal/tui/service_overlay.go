@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"os"
 
-	"tusshi/internal/config"
-	"tusshi/internal/ssh"
-	"tusshi/internal/tui/components"
-	"tusshi/internal/tui/theme"
-	"tusshi/internal/utils"
+	"github.com/dotsem/tuSSHi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/ssh"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/utils"
 
 	"github.com/atotto/clipboard"
 	tea "github.com/charmbracelet/bubbletea"

@@ -1,8 +1,8 @@
 package commands
 
 import (
-	"tusshi/internal/config"
-	"tusshi/internal/tui/components"
+	"github.com/dotsem/tuSSHi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
 )
 
 // Context defines the behavioral interface for executing TUI commands.

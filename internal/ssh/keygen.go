@@ -3,10 +3,10 @@ package ssh
 
 import (
 	"fmt"
+	"github.com/dotsem/tuSSHi/internal/utils"
 	"os"
 	"os/exec"
 	"strings"
-	"tusshi/internal/utils"
 )
 
 // Key type identifiers supported by ssh-keygen.

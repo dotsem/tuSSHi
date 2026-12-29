@@ -3,8 +3,8 @@ package components_test
 import (
 	"testing"
 
-	"tusshi/internal/tui/components"
-	"tusshi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/stretchr/testify/assert"

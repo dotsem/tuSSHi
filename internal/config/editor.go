@@ -4,11 +4,11 @@ package config
 
 import (
 	"fmt"
+	"github.com/dotsem/tuSSHi/internal/utils"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-	"tusshi/internal/utils"
 
 	"github.com/kevinburke/ssh_config"
 )

@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	tussh "tusshi/internal/ssh"
-	"tusshi/internal/tui/style"
-	"tusshi/internal/utils"
-	"tusshi/internal/validation"
+	tussh "github.com/dotsem/tuSSHi/internal/ssh"
+	"github.com/dotsem/tuSSHi/internal/tui/style"
+	"github.com/dotsem/tuSSHi/internal/utils"
+	"github.com/dotsem/tuSSHi/internal/validation"
 
 	"github.com/charmbracelet/huh"
 )

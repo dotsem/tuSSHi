@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"tusshi/internal/tui/components"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
 )
 
 // Command defines the behavioral contract for executable TUI commands.

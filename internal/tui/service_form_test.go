@@ -3,8 +3,8 @@ package tui_test
 import (
 	"testing"
 
-	tussh "tusshi/internal/ssh"
-	"tusshi/internal/tui"
+	tussh "github.com/dotsem/tuSSHi/internal/ssh"
+	"github.com/dotsem/tuSSHi/internal/tui"
 
 	"github.com/stretchr/testify/assert"
 )

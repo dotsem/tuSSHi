@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"tusshi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
 
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/assert"

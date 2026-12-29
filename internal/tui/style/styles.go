@@ -2,7 +2,7 @@
 package style
 
 import (
-	"tusshi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
 
 	"github.com/charmbracelet/lipgloss"
 )

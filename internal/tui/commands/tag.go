@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"tusshi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/config"
 )
 
 type tagCmd struct{}

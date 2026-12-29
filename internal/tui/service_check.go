@@ -1,8 +1,8 @@
 package tui
 
 import (
-	"tusshi/internal/config"
-	tussh "tusshi/internal/ssh"
+	"github.com/dotsem/tuSSHi/internal/config"
+	tussh "github.com/dotsem/tuSSHi/internal/ssh"
 
 	tea "github.com/charmbracelet/bubbletea"
 )

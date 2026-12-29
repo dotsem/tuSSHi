@@ -20,7 +20,15 @@ Furthermore, if you keep your server configurations modular using standard OpenS
 
 ### Prerequisites
 
-To compile tusshi from source, you need Go 1.26.3 or higher installed on your system.
+To install with Go or compile tusshi from source, you need Go 1.26.3 or higher installed on your system.
+
+### Installing with Go
+
+```bash
+go install github.com/dotsem/tuSSHi/cmd/tusshi@latest
+```
+
+This only installs the binary. For an app launcher entry and icon on Linux, use `linux-install.sh` instead.
 
 ### Building from Source
 
