@@ -6,7 +6,7 @@ lint:
 
 # formats the code
 fmt:
-    gofmt -w -s .
+    golangci-lint fmt
 
 # runs the unit tests
 test:
