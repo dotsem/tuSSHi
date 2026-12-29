@@ -1,0 +1,61 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 4" # weekly, thursday 04:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # why: fails only on vulnerabilities the code can reach, the report below counts every finding
+  govulncheck:
+    name: Govulncheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dotactions/go/setup@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
+
+      - name: Run govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+  govulncheck-report:
+    name: Govulncheck report
+    uses: dotactions/go/.github/workflows/govulncheck.yml@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
+    # why: the called workflows request both write permissions, even with manage-issue off
+    permissions: &report-permissions
+      contents: read
+      pull-requests: write
+      issues: write
+    with:
+      fail-on-findings: false
+      manage-issue: &manage-issue ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+
+  semgrep:
+    name: Semgrep
+    uses: dotactions/security/.github/workflows/semgrep.yml@1b234222a036c8b042ecb740085145b07475dc37 # v0.4.0
+    permissions: *report-permissions
+    with:
+      config: p/default p/golang
+      fail-on-findings: true
+      manage-issue: *manage-issue
+
+  zizmor:
+    name: Zizmor
+    uses: dotactions/security/.github/workflows/zizmor.yml@1b234222a036c8b042ecb740085145b07475dc37 # v0.4.0
+    permissions: *report-permissions
+    with:
+      fail-on-findings: true
+      manage-issue: *manage-issue
