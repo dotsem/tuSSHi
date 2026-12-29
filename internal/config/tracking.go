@@ -22,6 +22,13 @@ func requireNoFile(path string) error {
 	return nil
 }
 
+// isSameFile reports whether both paths lead to one file, such as names that differ only in case on macOS.
+func isSameFile(a, b string) bool {
+	infoA, errA := os.Lstat(a)
+	infoB, errB := os.Lstat(b)
+	return errA == nil && errB == nil && os.SameFile(infoA, infoB)
+}
+
 // requireUnchanged returns an error when the file at path is not what was last read or written.
 func (m *Manager) requireUnchanged(path string) error {
 	known, isKnown := m.contents[path]

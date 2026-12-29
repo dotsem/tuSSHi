@@ -77,8 +77,10 @@ func (m *Manager) RenameConfigFile(oldPath, newPath string) error {
 	if _, exists := m.Configs[absNew]; exists {
 		return fmt.Errorf("target config file %q already exists", newPath)
 	}
-	if err := requireNoFile(absNew); err != nil {
-		return err
+	if !isSameFile(absOld, absNew) {
+		if err := requireNoFile(absNew); err != nil {
+			return err
+		}
 	}
 	if err := m.requireUnchanged(m.PrimaryPath); err != nil {
 		return err
