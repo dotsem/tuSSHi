@@ -48,6 +48,16 @@ func TestToastQueue(t *testing.T) {
 		assert.Equal(t, t2.ID, items[0].ID)
 	})
 
+	t.Run("gives every toast a unique ID", func(t *testing.T) {
+		q := NewToastQueue(theme.Mock)
+		seen := make(map[string]bool)
+		for range 1000 {
+			toast, _ := q.Add(ActionInfo, "Burst")
+			seen[toast.ID] = true
+		}
+		assert.Len(t, seen, 1000)
+	})
+
 	t.Run("maps action colors correctly", func(t *testing.T) {
 		tAdd := Toast{Action: ActionAdd}
 		tEdit := Toast{Action: ActionEdit}
