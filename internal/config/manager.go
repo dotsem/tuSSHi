@@ -24,6 +24,9 @@ type Manager struct {
 	// FileOrder tracks the order in which files are discovered to preserve hierarchy during display.
 	FileOrder []string
 
+	// contents holds each file as it was last read or written, to notice edits made by other programs.
+	contents map[string][]byte
+
 	// hasUnreadIncludes is true when an included file could not be loaded, so its hosts are unknown.
 	hasUnreadIncludes bool
 }
@@ -39,6 +42,7 @@ func NewManager(primaryPath string) *Manager {
 		PrimaryPath: absPath,
 		Configs:     make(map[string]*ssh_config.Config),
 		FileOrder:   []string{absPath},
+		contents:    make(map[string][]byte),
 	}
 }
 
@@ -47,6 +51,7 @@ func NewManager(primaryPath string) *Manager {
 func (m *Manager) Load() error {
 	m.Configs = make(map[string]*ssh_config.Config)
 	m.FileOrder = []string{m.PrimaryPath}
+	m.contents = make(map[string][]byte)
 	m.hasUnreadIncludes = false
 	return m.loadPath(m.PrimaryPath, 0)
 }
@@ -143,8 +148,8 @@ func (m *Manager) loadPath(path string, depth int) error {
 		return nil
 	}
 
-	// #nosec G304 - path is a config file path loaded from the SSH configuration
-	f, err := os.Open(filepath.Clean(path))
+	// #nosec G304 G703 - path is a config file path loaded from the SSH configuration
+	content, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		if os.IsNotExist(err) && path == m.PrimaryPath {
 			// why: if primary file doesn't exist, we start with a clean empty config
@@ -153,16 +158,14 @@ func (m *Manager) loadPath(path string, depth int) error {
 		}
 		return err
 	}
-	defer func() {
-		_ = f.Close() // TODO: should this be handled?
-	}()
 
-	cfg, err := ssh_config.Decode(f)
+	cfg, err := ssh_config.DecodeBytes(content)
 	if err != nil {
 		return err
 	}
 
 	m.Configs[path] = cfg
+	m.contents[path] = content
 
 	for _, astHost := range cfg.Hosts {
 		for _, node := range astHost.Nodes {

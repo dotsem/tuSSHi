@@ -61,6 +61,14 @@ func TestOutsideEditsSurvive(t *testing.T) {
 		assert.Equal(t, "Host outside\n", readFile(t, work))
 	})
 
+	t.Run("delete config file that is already gone", func(t *testing.T) {
+		mgr, work := staleManager(t)
+		require.NoError(t, mgr.DeleteHost("db"))
+		require.NoError(t, os.Remove(work))
+		require.NoError(t, mgr.DeleteConfigFile(work))
+		assert.Equal(t, singleHost, readFile(t, mgr.PrimaryPath))
+	})
+
 	t.Run("primary config created after loading", func(t *testing.T) {
 		mgr := NewManager(filepath.Join(t.TempDir(), "config"))
 		require.NoError(t, mgr.Load())

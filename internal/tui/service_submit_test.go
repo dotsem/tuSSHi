@@ -61,6 +61,15 @@ func TestServiceSubmit(t *testing.T) {
 		assert.Contains(t, m.AlertText, "could not read public key")
 	})
 
+	t.Run("submitting again works after an outside edit", func(t *testing.T) {
+		m, _ := serviceModel(t, "")
+		require.NoError(t, os.WriteFile(m.Manager.PrimaryPath, []byte("Host outside\n"), 0600))
+		m.executeServiceFormSubmit(githubForm(keySourceExisting, "~/.ssh/new"))
+		assert.Contains(t, m.ErrorText, "changed on disk")
+		m.executeServiceFormSubmit(githubForm(keySourceExisting, "~/.ssh/new"))
+		assert.Equal(t, "Host outside\n"+saved, readConfig(t, m))
+	})
+
 	t.Run("default path never points at an existing key", func(t *testing.T) {
 		m, key := serviceModel(t, "")
 		require.NoError(t, os.WriteFile(filepath.Join(filepath.Dir(key), "id_ed25519_github"), nil, 0600))

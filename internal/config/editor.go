@@ -139,6 +139,10 @@ func (m *Manager) MoveHost(alias string, targetFile string) error {
 		return nil
 	}
 
+	// Why: checked before anything is written, otherwise the host could end up in both files.
+	if err := m.requireUnchanged(sourceFile); err != nil {
+		return err
+	}
 	targetCfg, err := m.configFor(absTarget)
 	if err != nil {
 		return err
@@ -154,10 +158,15 @@ func (m *Manager) MoveHost(alias string, targetFile string) error {
 }
 
 // SaveFile serializes the specified config AST and writes it back to disk losslessly.
+// It fails when another program changed the file since it was loaded.
 func (m *Manager) SaveFile(filePath string) error {
 	cfg, exists := m.Configs[filePath]
 	if !exists {
 		return fmt.Errorf("config for file %q not tracked", filePath)
+	}
+
+	if err := m.requireUnchanged(filePath); err != nil {
+		return err
 	}
 
 	dir := filepath.Dir(filePath)
@@ -165,8 +174,12 @@ func (m *Manager) SaveFile(filePath string) error {
 		return err
 	}
 
-	content := cfg.String()
-	return os.WriteFile(filePath, []byte(content), 0600)
+	content := []byte(cfg.String())
+	if err := os.WriteFile(filePath, content, 0600); err != nil {
+		return err
+	}
+	m.contents[filePath] = content
+	return nil
 }
 
 // registerInclude appends an Include statement to the primary file if not already present.

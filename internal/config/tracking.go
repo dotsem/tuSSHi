@@ -1,8 +1,10 @@
 package config
 
 import (
+	"bytes"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 
 	"github.com/kevinburke/ssh_config"
@@ -16,6 +18,23 @@ func requireNoFile(path string) error {
 	}
 	if !os.IsNotExist(err) {
 		return err
+	}
+	return nil
+}
+
+// requireUnchanged returns an error when the file at path is not what was last read or written.
+func (m *Manager) requireUnchanged(path string) error {
+	known, isKnown := m.contents[path]
+	if !isKnown {
+		return requireNoFile(path)
+	}
+	// #nosec G304 - path is a config file that was loaded or created before
+	current, err := os.ReadFile(filepath.Clean(path))
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(current, known) {
+		return fmt.Errorf("file %q changed on disk, nothing was saved, please try again", path)
 	}
 	return nil
 }

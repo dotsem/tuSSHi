@@ -187,6 +187,7 @@ func (m *Model) executeServiceFormSubmit(s *ServiceFormState) {
 	}
 
 	if err != nil {
+		m.Reload()
 		m.ErrorText = "Failed to save service host: " + err.Error()
 		return
 	}
