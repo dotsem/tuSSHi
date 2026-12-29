@@ -107,9 +107,8 @@ func (c *cmdContext) DeleteService(alias string) {
 				NoStr:       " Keep Keys ",
 				Destructive: true,
 				OnConfirm: func() tea.Cmd {
-					if c.model.deleteServiceHost(alias, fmt.Sprintf("Service host %q and SSH key files deleted", alias)) {
-						_ = os.Remove(keyPath)
-						_ = os.Remove(keyPath + ".pub")
+					if c.model.deleteServiceHost(alias, fmt.Sprintf("Service host %q deleted", alias)) {
+						c.model.deleteKeyFiles(keyPath)
 					}
 					return nil
 				},
@@ -133,6 +132,17 @@ func (m *Model) deleteServiceHost(alias, successMessage string) bool {
 	}
 	m.Reload()
 	return err == nil
+}
+
+// deleteKeyFiles removes the key pair at keyPath and shows the outcome.
+func (m *Model) deleteKeyFiles(keyPath string) {
+	for _, path := range []string{keyPath, keyPath + ".pub"} {
+		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+			m.AddToast(components.ActionDelete, "Failed to delete SSH key files: "+err.Error())
+			return
+		}
+	}
+	m.AddToast(components.ActionDelete, "SSH key files deleted")
 }
 
 // OpenServices opens the services overlay and triggers background auth checks.
