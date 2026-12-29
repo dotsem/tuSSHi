@@ -107,7 +107,7 @@ func TestAgentPicker(t *testing.T) {
 		fakeHome(t, true)
 		m := openPicker(t, "Host *\n    IdentityAgent none\n")
 		require.IsType(t, &components.Form{}, m.ActiveComponent)
-		assert.Contains(t, m.ActiveComponent.View(80), "No agent (key files only) (active)")
+		assert.Contains(t, m.ActiveComponent.View(80), "No agent (active)")
 
 		press(m, tea.KeyUp)
 		press(m, tea.KeyEnter)
