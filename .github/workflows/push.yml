@@ -1,118 +1,86 @@
 name: CI
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
-
 on:
   push:
-    branches: ["main", "master", "dev"]
-    paths-ignore:
-      - "**.md"
+    branches: [main]
   pull_request:
-    branches: ["*"]
-    paths-ignore:
-      - "**.md"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
 
 jobs:
-  lint:
-    name: Static Code Analysis
+  go:
+    name: Go
+    uses: dotactions/go/.github/workflows/ci.yml@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
+    # why: the called workflow requests all of these, even with coverage-report off
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      statuses: write
+    with:
+      # why: its report is informational only, the coverage job below can fail a PR
+      coverage-report: false
+
+  coverage:
+    name: Coverage
+    needs: go
+    # why: fork PRs get a read-only token, so commenting would fail the run
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # read the baseline artifact of main
+      pull-requests: write # coverage comment
+      statuses: write # coverage statuses
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: go-coverage
+
+      - name: Check coverage
+        uses: getsentry/coverage-action@d46dec1f0e6900bbcfac9eef730a6e4dd8f48013 # 0.6.0
+        with:
+          token: ${{ github.token }}
+          files: coverage.out
+          disable-search: "true"
+          coverage-format: go
+          enable-tests: "false"
+          post-pr-comment: "true"
+          target-project: auto
+          threshold-project: "1"
+          target-patch: "70"
+          fail-on-error: "true"
+          fail-ci-if-error: "true"
+          disable-telemetry: "true"
+
+  build:
+    name: Build (${{ matrix.goos }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
-        version: ["v2.12.2"]
+        goos: [linux, darwin, windows]
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-
-      - name: Set up Go
-        id: setup-go
-        uses: ./.github/actions/setup-go
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          install-dependencies: "false"
+          persist-credentials: false
 
-      - name: Check Formatting (gofmt)
-        run: |
-          unformatted=$(gofmt -s -l .)
-          if [ -n "$unformatted" ]; then
-            echo "The following files are not formatted correctly:"
-            echo "$unformatted"
-            echo "Please run 'gofmt -w .' locally to fix them."
-            exit 1
-          fi
+      - uses: dotactions/go/setup@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
 
-      - name: Cache golangci-lint binary
-        id: cache-golangci-lint
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/go/bin/golangci-lint
-          key: ${{ runner.os }}-go-${{ steps.setup-go.outputs.go-version }}-golangci-lint-${{ matrix.version }}
-
-      - name: Install golangci-lint
-        if: steps.cache-golangci-lint.outputs.cache-hit != 'true'
-        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${{ matrix.version }}
-
-      - name: Run golangci-lint
-        run: $(go env GOPATH)/bin/golangci-lint run --config=.golangci.yml
-
-  vulncheck:
-    name: Security Vulnerability Scan
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        version: ["v1.8.0"]
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-
-      - name: Set up Go
-        id: setup-go
-        uses: ./.github/actions/setup-go
-        with:
-          install-dependencies: "false"
-
-      - name: Cache govulncheck binary
-        id: cache-govulncheck
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/go/bin/govulncheck
-          key: ${{ runner.os }}-go-${{ steps.setup-go.outputs.go-version }}-govulncheck-${{ matrix.version }}
-
-      - name: Install govulncheck
-        if: steps.cache-govulncheck.outputs.cache-hit != 'true'
-        run: go install golang.org/x/vuln/cmd/govulncheck@${{ matrix.version }}
-
-      - name: Run govulncheck
-        run: govulncheck ./...
-
-  test:
-    name: Build & Test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-
-      - name: Set up Go
-        uses: ./.github/actions/setup-go
-
-      - name: Build Project
-        run: go build -v ./cmd/tusshi
-
-      - name: Run Unit Tests
-        run: go test -v -race -coverprofile=coverage.out -covermode=atomic ./...
-
-      - name: Generate Coverage Summary
-        if: always()
-        run: |
-          if [ -f coverage.out ]; then
-            echo "### Test Coverage Summary" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            go tool cover -func=coverage.out >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-          else
-            echo "### Test Coverage Summary" >> $GITHUB_STEP_SUMMARY
-            echo "No coverage file found." >> $GITHUB_STEP_SUMMARY
-          fi
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.goos }}
+          GOARCH: amd64
+        run: go build -o /dev/null ./cmd/tusshi
