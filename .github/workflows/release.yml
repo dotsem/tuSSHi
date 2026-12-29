@@ -14,6 +14,6 @@ permissions:
 jobs:
   release:
     name: Release
-    uses: dotactions/go/.github/workflows/release.yml@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
+    uses: dotactions/go/.github/workflows/release.yml@6a4b49c10ac4d2692f019866e3b0c40ccc7cb761 # v0.3.0
     permissions:
       contents: write # create the release and upload assets

@@ -26,14 +26,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dotactions/go/setup@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
+      - uses: dotactions/go/setup@6a4b49c10ac4d2692f019866e3b0c40ccc7cb761 # v0.3.0
 
       - name: Run govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
   govulncheck-report:
     name: Govulncheck report
-    uses: dotactions/go/.github/workflows/govulncheck.yml@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
+    uses: dotactions/go/.github/workflows/govulncheck.yml@6a4b49c10ac4d2692f019866e3b0c40ccc7cb761 # v0.3.0
     # why: the called workflows request both write permissions, even with manage-issue off
     permissions: &report-permissions
       contents: read
