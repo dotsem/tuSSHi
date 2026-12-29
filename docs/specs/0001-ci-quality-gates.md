@@ -1,11 +1,10 @@
 ---
-status: approved
-pr: []
+status: done
+pr: [28]
 depends: []
 supersedes: []
 superseded_by: []
 ---
-
 # 0001: CI quality gates with dotactions
 
 ## Why
