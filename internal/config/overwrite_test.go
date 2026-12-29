@@ -74,3 +74,20 @@ func TestUnparsablePrimaryIsNotOverwritten(t *testing.T) {
 		})
 	}
 }
+
+// TestAddConfigFileCanBeRetried verifies that a failed attempt leaves nothing behind that blocks the next one.
+func TestAddConfigFileCanBeRetried(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config")
+	work := filepath.Join(filepath.Dir(path), "work")
+	require.NoError(t, os.WriteFile(path, []byte("Match exec true\n"), 0600))
+	mgr := NewManager(path)
+	require.Error(t, mgr.Load())
+	require.Error(t, mgr.AddConfigFile(work))
+	assert.NoFileExists(t, work)
+
+	require.NoError(t, os.WriteFile(path, []byte(singleHost), 0600))
+	require.NoError(t, mgr.Load())
+	require.NoError(t, mgr.AddConfigFile(work))
+	assert.Equal(t, "# SSH config file created by tusshi\n", readFile(t, work))
+	assert.Equal(t, "Include work\n"+singleHost, readFile(t, path))
+}
