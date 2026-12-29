@@ -5,22 +5,24 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dotsem/tuSSHi/internal/utils"
-
 	"github.com/kevinburke/ssh_config"
 )
 
-// IsKeyUsedElsewhere reports whether anything besides alias has keyPath as an IdentityFile.
+// IsKeyUsedElsewhere reports whether anything besides the block of alias may need the key at keyPath.
+// Why: only file names are compared, since a path can hold tokens and variables that only ssh expands.
 func (m *Manager) IsKeyUsedElsewhere(keyPath, alias string) bool {
-	want := normalizeKeyPath(keyPath)
-	usesKey := func(n ssh_config.Node) bool {
-		return isOption(n, keyIdentityFile) && normalizeKeyPath(n.(*ssh_config.KV).Value) == want
+	if m.hasUnreadIncludes {
+		return true
 	}
 
+	usesKey := func(n ssh_config.Node) bool {
+		return isOption(n, keyIdentityFile) && keyFileName(n.(*ssh_config.KV).Value) == keyFileName(keyPath)
+	}
+	own, _ := m.findHostBlock(alias)
 	for _, cfg := range m.Configs {
 		for _, block := range cfg.Hosts {
-			onlyAlias := len(block.Patterns) == 1 && patternIndex(block, alias) == 0
-			if !onlyAlias && slices.ContainsFunc(block.Nodes, usesKey) {
+			isRemoved := block == own && len(block.Patterns) == 1
+			if !isRemoved && slices.ContainsFunc(block.Nodes, usesKey) {
 				return true
 			}
 		}
@@ -28,6 +30,6 @@ func (m *Manager) IsKeyUsedElsewhere(keyPath, alias string) bool {
 	return false
 }
 
-func normalizeKeyPath(path string) string {
-	return filepath.Clean(utils.ExpandTilde(strings.Trim(path, `"`)))
+func keyFileName(path string) string {
+	return filepath.Base(strings.Trim(path, `"`))
 }

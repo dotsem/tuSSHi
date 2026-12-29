@@ -23,6 +23,9 @@ type Manager struct {
 
 	// FileOrder tracks the order in which files are discovered to preserve hierarchy during display.
 	FileOrder []string
+
+	// hasUnreadIncludes is true when an included file could not be loaded, so its hosts are unknown.
+	hasUnreadIncludes bool
 }
 
 // NewManager creates and initializes a Manager with the specified primary config file.
@@ -44,6 +47,7 @@ func NewManager(primaryPath string) *Manager {
 func (m *Manager) Load() error {
 	m.Configs = make(map[string]*ssh_config.Config)
 	m.FileOrder = []string{m.PrimaryPath}
+	m.hasUnreadIncludes = false
 	return m.loadPath(m.PrimaryPath, 0)
 }
 
@@ -199,11 +203,12 @@ func (m *Manager) resolveAndLoadIncludes(pattern string, depth int) {
 			continue
 		}
 
-		if err := m.loadPath(absMatch, depth); err == nil {
-			found := slices.Contains(m.FileOrder, absMatch)
-			if !found {
-				m.FileOrder = append(m.FileOrder, absMatch)
-			}
+		if err := m.loadPath(absMatch, depth); err != nil {
+			m.hasUnreadIncludes = true
+			continue
+		}
+		if !slices.Contains(m.FileOrder, absMatch) {
+			m.FileOrder = append(m.FileOrder, absMatch)
 		}
 	}
 }
