@@ -81,10 +81,10 @@ func (c *cmdContext) DeleteService(alias string) {
 	}
 
 	keyPath := utils.ExpandTilde(found.IdentityFile)
-	var hasKeyFile bool
-	if keyPath != "" {
+	var canDeleteKey bool
+	if keyPath != "" && !c.model.Manager.IsKeyUsedElsewhere(keyPath, alias) {
 		if _, err := os.Stat(keyPath); err == nil {
-			hasKeyFile = true
+			canDeleteKey = true
 		}
 	}
 
@@ -94,13 +94,8 @@ func (c *cmdContext) DeleteService(alias string) {
 		Theme:       theme.Global,
 		Destructive: true,
 		OnConfirm: func() tea.Cmd {
-			if !hasKeyFile {
-				if err := c.model.Manager.DeleteHost(alias); err != nil {
-					c.model.AddToast(components.ActionDelete, "Failed to delete service host: "+err.Error())
-				} else {
-					c.model.AddToast(components.ActionDelete, fmt.Sprintf("Service host %q deleted", alias))
-				}
-				c.model.Reload()
+			if !canDeleteKey {
+				c.model.deleteServiceHost(alias, fmt.Sprintf("Service host %q deleted", alias))
 				return nil
 			}
 
@@ -112,29 +107,32 @@ func (c *cmdContext) DeleteService(alias string) {
 				NoStr:       " Keep Keys ",
 				Destructive: true,
 				OnConfirm: func() tea.Cmd {
-					_ = os.Remove(keyPath)
-					_ = os.Remove(keyPath + ".pub")
-					if err := c.model.Manager.DeleteHost(alias); err != nil {
-						c.model.AddToast(components.ActionDelete, "Failed to delete service host: "+err.Error())
-					} else {
-						c.model.AddToast(components.ActionDelete, fmt.Sprintf("Service host %q and SSH key files deleted", alias))
+					if c.model.deleteServiceHost(alias, fmt.Sprintf("Service host %q and SSH key files deleted", alias)) {
+						_ = os.Remove(keyPath)
+						_ = os.Remove(keyPath + ".pub")
 					}
-					c.model.Reload()
 					return nil
 				},
 				OnCancel: func() tea.Cmd {
-					if err := c.model.Manager.DeleteHost(alias); err != nil {
-						c.model.AddToast(components.ActionDelete, "Failed to delete service host: "+err.Error())
-					} else {
-						c.model.AddToast(components.ActionDelete, fmt.Sprintf("Service host %q deleted (keys preserved)", alias))
-					}
-					c.model.Reload()
+					c.model.deleteServiceHost(alias, fmt.Sprintf("Service host %q deleted (keys preserved)", alias))
 					return nil
 				},
 			}
 			return nil
 		},
 	}
+}
+
+// deleteServiceHost removes alias from the config, shows the outcome and reports whether it succeeded.
+func (m *Model) deleteServiceHost(alias, successMessage string) bool {
+	err := m.Manager.DeleteHost(alias)
+	if err != nil {
+		m.AddToast(components.ActionDelete, "Failed to delete service host: "+err.Error())
+	} else {
+		m.AddToast(components.ActionDelete, successMessage)
+	}
+	m.Reload()
+	return err == nil
 }
 
 // OpenServices opens the services overlay and triggers background auth checks.
