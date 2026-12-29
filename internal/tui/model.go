@@ -5,9 +5,9 @@ import (
 	"slices"
 	"strings"
 
-	"tusshi/internal/config"
-	"tusshi/internal/tui/components"
-	"tusshi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
 
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"

@@ -2,10 +2,10 @@ package components
 
 import (
 	"fmt"
+	"github.com/dotsem/tuSSHi/internal/constants"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/utils"
 	"strings"
-	"tusshi/internal/constants"
-	"tusshi/internal/tui/theme"
-	"tusshi/internal/utils"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"

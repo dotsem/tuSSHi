@@ -5,10 +5,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"tusshi/internal/config"
-	"tusshi/internal/tui/components"
-	"tusshi/internal/tui/style"
-	"tusshi/internal/validation"
+	"github.com/dotsem/tuSSHi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
+	"github.com/dotsem/tuSSHi/internal/tui/style"
+	"github.com/dotsem/tuSSHi/internal/validation"
 
 	"github.com/charmbracelet/huh"
 )

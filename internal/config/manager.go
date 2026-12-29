@@ -2,12 +2,12 @@ package config
 
 import (
 	"fmt"
+	"github.com/dotsem/tuSSHi/internal/utils"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-	"tusshi/internal/utils"
 
 	"github.com/kevinburke/ssh_config"
 )

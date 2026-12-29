@@ -1,9 +1,9 @@
 package tui
 
 import (
+	"github.com/dotsem/tuSSHi/internal/tui/style"
 	"regexp"
 	"strings"
-	"tusshi/internal/tui/style"
 
 	"github.com/charmbracelet/lipgloss"
 )

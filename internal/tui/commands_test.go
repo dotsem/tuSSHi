@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"tusshi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/config"
 
 	"github.com/stretchr/testify/assert"
 )

@@ -2,10 +2,10 @@
 package tui
 
 import (
-	"tusshi/internal/config"
-	"tusshi/internal/tui/commands"
-	"tusshi/internal/tui/components"
-	"tusshi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/tui/commands"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
 
 	tea "github.com/charmbracelet/bubbletea"
 )

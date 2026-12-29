@@ -1,13 +1,13 @@
 package tui
 
 import (
+	"github.com/dotsem/tuSSHi/internal/constants"
+	"github.com/dotsem/tuSSHi/internal/ssh"
+	"github.com/dotsem/tuSSHi/internal/tui/commands"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/utils"
 	"strings"
-	"tusshi/internal/constants"
-	"tusshi/internal/ssh"
-	"tusshi/internal/tui/commands"
-	"tusshi/internal/tui/components"
-	"tusshi/internal/tui/theme"
-	"tusshi/internal/utils"
 
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"

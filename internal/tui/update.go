@@ -3,7 +3,7 @@ package tui
 import (
 	"fmt"
 
-	"tusshi/internal/tui/components"
+	"github.com/dotsem/tuSSHi/internal/tui/components"
 
 	tea "github.com/charmbracelet/bubbletea"
 )

@@ -3,7 +3,7 @@ package ssh_test
 import (
 	"testing"
 
-	"tusshi/internal/ssh"
+	"github.com/dotsem/tuSSHi/internal/ssh"
 
 	"github.com/stretchr/testify/assert"
 )

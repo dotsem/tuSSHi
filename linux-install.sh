@@ -14,26 +14,21 @@ go build -o tusshi cmd/tusshi/main.go
 if [ "$(id -u)" -eq 0 ]; then
     BIN_DIR="/usr/local/bin"
     APP_DIR="/usr/share/applications"
-    ICON_DIR="/usr/share/icons/hicolor/512x512/apps"
-    PIXMAP_DIR="/usr/share/pixmaps"
+    ICON_DIR="/usr/share/icons/hicolor/scalable/apps"
     echo "Installing system-wide..."
 else
     BIN_DIR="${HOME}/.local/bin"
     APP_DIR="${HOME}/.local/share/applications"
-    ICON_DIR="${HOME}/.local/share/icons/hicolor/512x512/apps"
-    PIXMAP_DIR="${HOME}/.local/share/icons"
+    ICON_DIR="${HOME}/.local/share/icons/hicolor/scalable/apps"
     echo "Installing user-local (run with sudo for system-wide installation)..."
 fi
 
-mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_DIR" "$PIXMAP_DIR"
+mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
 
 cp -f tusshi "$BIN_DIR/"
 chmod +x "$BIN_DIR/tusshi"
 
-if [ -f "assets/tusshi.png" ]; then
-    cp -f assets/tusshi.png "$ICON_DIR/tusshi.png"
-    cp -f assets/tusshi.png "$PIXMAP_DIR/tusshi.png"
-fi
+cp -f assets/logo.svg "$ICON_DIR/tusshi.svg"
 
 if [ -f "tusshi.desktop" ]; then
     cp -f tusshi.desktop "$APP_DIR/"

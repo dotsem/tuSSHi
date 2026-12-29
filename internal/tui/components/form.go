@@ -1,8 +1,8 @@
 package components
 
 import (
-	"tusshi/internal/constants"
-	"tusshi/internal/utils"
+	"github.com/dotsem/tuSSHi/internal/constants"
+	"github.com/dotsem/tuSSHi/internal/utils"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/huh"

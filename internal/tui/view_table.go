@@ -2,10 +2,10 @@ package tui
 
 import (
 	"fmt"
+	"github.com/dotsem/tuSSHi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/tui/style"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
 	"strings"
-	"tusshi/internal/config"
-	"tusshi/internal/tui/style"
-	"tusshi/internal/tui/theme"
 
 	"github.com/charmbracelet/lipgloss"
 )

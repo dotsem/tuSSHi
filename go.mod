@@ -1,4 +1,4 @@
-module tusshi
+module github.com/dotsem/tuSSHi
 
 go 1.26.3
 

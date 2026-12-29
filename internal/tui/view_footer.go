@@ -1,7 +1,7 @@
 package tui
 
 import (
-	"tusshi/internal/tui/style"
+	"github.com/dotsem/tuSSHi/internal/tui/style"
 
 	"github.com/charmbracelet/lipgloss"
 )

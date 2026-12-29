@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"tusshi/internal/validation"
+	"github.com/dotsem/tuSSHi/internal/validation"
 )
 
 const tabAll = "All"

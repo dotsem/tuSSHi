@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"tusshi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"

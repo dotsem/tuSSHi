@@ -1,8 +1,8 @@
 package utils_test
 
 import (
+	"github.com/dotsem/tuSSHi/internal/utils"
 	"testing"
-	"tusshi/internal/utils"
 
 	"github.com/stretchr/testify/assert"
 )

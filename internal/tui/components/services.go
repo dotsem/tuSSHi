@@ -2,12 +2,12 @@ package components
 
 import (
 	"fmt"
+	"github.com/dotsem/tuSSHi/internal/config"
+	"github.com/dotsem/tuSSHi/internal/constants"
+	tussh "github.com/dotsem/tuSSHi/internal/ssh"
+	"github.com/dotsem/tuSSHi/internal/tui/theme"
+	"github.com/dotsem/tuSSHi/internal/utils"
 	"strings"
-	"tusshi/internal/config"
-	"tusshi/internal/constants"
-	tussh "tusshi/internal/ssh"
-	"tusshi/internal/tui/theme"
-	"tusshi/internal/utils"
 
 	"github.com/atotto/clipboard"
 	tea "github.com/charmbracelet/bubbletea"
