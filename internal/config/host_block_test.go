@@ -90,3 +90,38 @@ func TestMoveHost(t *testing.T) {
 		assert.NoFileExists(t, target)
 	})
 }
+
+// TestAddServiceHost verifies the exact block and that it loads back as a service.
+func TestAddServiceHost(t *testing.T) {
+	const block = "Host gh\n    # tusshi: service\n    HostName github.com\n    User git\n    Port 443\n    IdentityFile ~/.ssh/k\n"
+	service := &Host{Alias: "gh", Name: "github.com", User: "git", Port: "443", IdentityFile: "~/.ssh/k"}
+
+	t.Run("appended to an existing config", func(t *testing.T) {
+		mgr := loadManager(t, singleHost)
+		require.NoError(t, mgr.AddServiceHost(service))
+		assert.Equal(t, singleHost+block, readFile(t, mgr.PrimaryPath))
+		require.NoError(t, mgr.Load())
+		assert.True(t, loadedHost(t, mgr, "gh").IsService)
+		assert.False(t, loadedHost(t, mgr, "web").IsService)
+	})
+
+	t.Run("primary config is created when missing", func(t *testing.T) {
+		mgr := NewManager(filepath.Join(t.TempDir(), ".ssh", "config"))
+		require.NoError(t, mgr.AddServiceHost(service))
+		assert.Equal(t, block, readFile(t, mgr.PrimaryPath))
+	})
+}
+
+func TestFindConfigFile(t *testing.T) {
+	mgr := loadManager(t, singleHost)
+	work := filepath.Join(filepath.Dir(mgr.PrimaryPath), "work.conf")
+	require.NoError(t, mgr.AddConfigFile(work))
+
+	for _, name := range []string{work, "work.conf", "work"} {
+		got, found := mgr.FindConfigFile(name)
+		assert.True(t, found, name)
+		assert.Equal(t, work, got, name)
+	}
+	_, found := mgr.FindConfigFile("wor")
+	assert.False(t, found)
+}
