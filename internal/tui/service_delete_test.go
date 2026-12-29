@@ -85,6 +85,28 @@ func TestDeleteService(t *testing.T) {
 		assert.FileExists(t, key)
 	})
 
+	t.Run("key files that cannot be removed are reported", func(t *testing.T) {
+		m, key := serviceModel(t, gitService)
+		// Why: a directory with content cannot be removed, not even by root.
+		require.NoError(t, os.Remove(key))
+		require.NoError(t, os.MkdirAll(filepath.Join(key, "child"), 0700))
+		m.executeCommand("svc rm github.com")
+		answer(t, m, true)
+		answer(t, m, true)
+		assert.Empty(t, readConfig(t, m))
+		assert.Contains(t, lastToast(t, m), "Failed to delete SSH key files")
+	})
+
+	t.Run("missing public key is not a failure", func(t *testing.T) {
+		m, key := serviceModel(t, gitService)
+		require.NoError(t, os.Remove(key+".pub"))
+		m.executeCommand("svc rm github.com")
+		answer(t, m, true)
+		answer(t, m, true)
+		assert.NoFileExists(t, key)
+		assert.Contains(t, lastToast(t, m), "SSH key files deleted")
+	})
+
 	t.Run("unknown service is an error", func(t *testing.T) {
 		m, _ := serviceModel(t, gitService)
 		m.executeCommand("svc rm nope")
