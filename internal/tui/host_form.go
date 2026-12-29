@@ -21,7 +21,7 @@ func (m *Model) BuildHostForm(defaultFile string) *huh.Form {
 
 	m.FormDestFile = defaultFile
 	m.FormProxyJump = ""
-	m.FormForwardAgent = "no"
+	m.FormForwardAgent = ""
 	m.FormTagsString = ""
 
 	if m.FormAction == actionEdit && m.SelectedIndex < len(m.Filtered) {
@@ -36,9 +36,7 @@ func (m *Model) BuildHostForm(defaultFile string) *huh.Form {
 		m.FormTagsString = strings.Join(selected.Tags, ", ")
 
 		m.FormProxyJump = selected.Properties["ProxyJump"]
-		if agent, ok := selected.Properties["ForwardAgent"]; ok {
-			m.FormForwardAgent = agent
-		}
+		m.FormForwardAgent = selected.Properties["ForwardAgent"]
 	}
 
 	var fileOptions []huh.Option[string]
@@ -101,10 +99,7 @@ func (m *Model) BuildHostForm(defaultFile string) *huh.Form {
 		huh.NewSelect[string]().
 			Title("Forward Agent").
 			Description("Allow agent forwarding for chained authentication").
-			Options(
-				huh.NewOption("No", "no"),
-				huh.NewOption("Yes", "yes"),
-			).
+			Options(forwardAgentOptions(m.FormForwardAgent)...).
 			Value(&m.FormForwardAgent),
 	))
 
@@ -114,6 +109,19 @@ func (m *Model) BuildHostForm(defaultFile string) *huh.Form {
 		WithShowHelp(false)
 
 	return form
+}
+
+// forwardAgentOptions lists the choices, including a current value such as an agent socket path.
+func forwardAgentOptions(current string) []huh.Option[string] {
+	options := []huh.Option[string]{
+		huh.NewOption("Default (inherit)", ""),
+		huh.NewOption("No", "no"),
+		huh.NewOption("Yes", "yes"),
+	}
+	if current != "" && current != "no" && current != "yes" {
+		options = append(options, huh.NewOption(current, current))
+	}
+	return options
 }
 
 // ValidateForm validates the current fields in the host form.
@@ -130,16 +138,8 @@ func (m *Model) executeFormSubmit() {
 
 	m.FormHost.SourceFile = m.FormDestFile
 	m.FormHost.Tags = config.ExtractTagsFromComment("# tags: " + m.FormTagsString)
-	if m.FormProxyJump != "" {
-		m.FormHost.Properties["ProxyJump"] = m.FormProxyJump
-	} else {
-		delete(m.FormHost.Properties, "ProxyJump")
-	}
-	if m.FormForwardAgent != "" {
-		m.FormHost.Properties["ForwardAgent"] = m.FormForwardAgent
-	} else {
-		delete(m.FormHost.Properties, "ForwardAgent")
-	}
+	m.FormHost.Properties["ProxyJump"] = m.FormProxyJump
+	m.FormHost.Properties["ForwardAgent"] = m.FormForwardAgent
 
 	switch m.FormAction {
 	case actionAdd:

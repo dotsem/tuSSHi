@@ -5,7 +5,6 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"reflect"
 	"slices"
 	"strings"
 	"tusshi/internal/utils"
@@ -62,13 +61,8 @@ func (m *Manager) GetHosts() []*Host {
 
 		for _, astHost := range cfg.Hosts {
 			// why: the parser injects a default implicit host block that we do not want to display
-			val := reflect.ValueOf(astHost)
-			if val.Kind() == reflect.Pointer && !val.IsNil() {
-				elem := val.Elem()
-				implicitField := elem.FieldByName("implicit")
-				if implicitField.IsValid() && implicitField.Kind() == reflect.Bool && implicitField.Bool() {
-					continue
-				}
+			if isImplicitHost(astHost) {
+				continue
 			}
 
 			for _, pat := range astHost.Patterns {
@@ -88,7 +82,11 @@ func (m *Manager) GetHosts() []*Host {
 
 				for _, node := range astHost.Nodes {
 					if kv, ok := node.(*ssh_config.KV); ok {
-						h.Properties[kv.Key] = kv.Value
+						key := canonicalKey(kv.Key)
+						// why: OpenSSH uses the first value when an option is repeated
+						if _, exists := h.Properties[key]; !exists {
+							h.Properties[key] = kv.Value
+						}
 					}
 				}
 
@@ -102,7 +100,7 @@ func (m *Manager) GetHosts() []*Host {
 				maps.Copy(h.ResolvedProperties, h.Properties)
 
 				if !isWildcard && globalConfig != nil {
-					for _, key := range []string{keyHostName, keyUser, keyPort, keyIdentityFile, keyForwardAgent, keyProxyJump} {
+					for _, key := range managedKeys {
 						if _, explicit := h.Properties[key]; !explicit {
 							if resolvedVal, err := globalConfig.Get(alias, key); err == nil && resolvedVal != "" {
 								h.ResolvedProperties[key] = resolvedVal
