@@ -45,8 +45,9 @@ type ToastExpiredMsg struct {
 
 // ToastQueue manages a capped stack of active toasts.
 type ToastQueue struct {
-	Theme theme.Theme
-	items []Toast
+	Theme  theme.Theme
+	items  []Toast
+	lastID int
 }
 
 // NewToastQueue initializes an empty toast queue styled with the given theme.
@@ -70,8 +71,9 @@ func (q *ToastQueue) Add(action ToastAction, message string) (Toast, tea.Cmd) {
 		q.items = q.items[1:]
 	}
 
+	q.lastID++
 	t := Toast{
-		ID:        fmt.Sprintf("toast-%d", time.Now().UnixNano()),
+		ID:        fmt.Sprintf("toast-%d", q.lastID),
 		Action:    action,
 		Message:   message,
 		CreatedAt: time.Now(),
