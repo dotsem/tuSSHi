@@ -91,3 +91,16 @@ func TestAddConfigFileCanBeRetried(t *testing.T) {
 	assert.Equal(t, "# SSH config file created by tusshi\n", readFile(t, work))
 	assert.Equal(t, "Include work\n"+singleHost, readFile(t, path))
 }
+
+// TestRenameConfigFileCase verifies a rename that only changes case, which is the same file on macOS and Windows.
+func TestRenameConfigFileCase(t *testing.T) {
+	mgr := loadManager(t, singleHost)
+	dir := filepath.Dir(mgr.PrimaryPath)
+	require.NoError(t, mgr.AddConfigFile(filepath.Join(dir, "work")))
+	require.NoError(t, mgr.RenameConfigFile(filepath.Join(dir, "work"), filepath.Join(dir, "Work")))
+
+	entries, err := filepath.Glob(filepath.Join(dir, "[Ww]ork"))
+	require.NoError(t, err)
+	assert.Equal(t, []string{filepath.Join(dir, "Work")}, entries)
+	assert.Contains(t, readFile(t, mgr.PrimaryPath), "Include Work\n")
+}
