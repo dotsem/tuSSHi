@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go
+    uses: dotactions/go/.github/workflows/ci.yml@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
+    # why: the called workflow requests all of these, even with coverage-report off
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      statuses: write
+    with:
+      # why: its report is informational only, the coverage job below can fail a PR
+      coverage-report: false
+
+  coverage:
+    name: Coverage
+    needs: go
+    # why: fork PRs get a read-only token, so commenting would fail the run
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # read the baseline artifact of main
+      pull-requests: write # coverage comment
+      statuses: write # coverage statuses
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: go-coverage
+
+      - name: Check coverage
+        uses: getsentry/coverage-action@d46dec1f0e6900bbcfac9eef730a6e4dd8f48013 # 0.6.0
+        with:
+          token: ${{ github.token }}
+          files: coverage.out
+          disable-search: "true"
+          coverage-format: go
+          enable-tests: "false"
+          post-pr-comment: "true"
+          target-project: auto
+          threshold-project: "1"
+          target-patch: "70"
+          fail-on-error: "true"
+          fail-ci-if-error: "true"
+          disable-telemetry: "true"
+
+  build:
+    name: Build (${{ matrix.goos }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        goos: [linux, darwin, windows]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dotactions/go/setup@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
+
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.goos }}
+          GOARCH: amd64
+        run: go build -o /dev/null ./cmd/tusshi

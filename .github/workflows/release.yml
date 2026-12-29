@@ -2,31 +2,18 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    tags: ["v*"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  goreleaser:
-    runs-on: ubuntu-latest
+  release:
+    name: Release
+    uses: dotactions/go/.github/workflows/release.yml@cd6a39428a3be5957848e162761248e8ec98c0c9 # v0.2.5
     permissions:
-      contents: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
-
-      - name: Set up Go
-        uses: ./.github/actions/setup-go
-
-      - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de
-        with:
-          distribution: goreleaser
-          version: v2.7.0
-          args: release --clean
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      contents: write # create the release and upload assets
