@@ -114,22 +114,17 @@ func (m *Manager) UpdateHost(originalAlias string, h *Host) error {
 	return m.SaveFile(filePath)
 }
 
-// DeleteHost removes a Host entry matched by its pattern from its respective file.
+// DeleteHost removes alias from its file, other aliases on the same Host line are kept.
 func (m *Manager) DeleteHost(alias string) error {
-	for filePath, cfg := range m.Configs {
-		for i, astHost := range cfg.Hosts {
-			for _, pat := range astHost.Patterns {
-				if pat.String() == alias {
-					cfg.Hosts = append(cfg.Hosts[:i], cfg.Hosts[i+1:]...)
-					return m.SaveFile(filePath)
-				}
-			}
-		}
+	astHost, filePath := m.findHostBlock(alias)
+	if astHost == nil {
+		return fmt.Errorf("host alias %q not found", alias)
 	}
-	return fmt.Errorf("host alias %q not found", alias)
+	detachAlias(m.Configs[filePath], astHost, alias)
+	return m.SaveFile(filePath)
 }
 
-// MoveHost transfers a host block from one configuration file to another.
+// MoveHost transfers alias and its options from one configuration file to another.
 func (m *Manager) MoveHost(alias string, targetFile string) error {
 	absTarget := utils.ExpandTilde(targetFile)
 	if abs, err := filepath.Abs(absTarget); err == nil {
@@ -140,15 +135,16 @@ func (m *Manager) MoveHost(alias string, targetFile string) error {
 	if astHost == nil {
 		return fmt.Errorf("host alias %q not found for move", alias)
 	}
+	if sourceFile == absTarget {
+		return nil
+	}
 
 	targetCfg, err := m.configFor(absTarget)
 	if err != nil {
 		return err
 	}
 
-	sourceCfg := m.Configs[sourceFile]
-	sourceCfg.Hosts = slices.DeleteFunc(sourceCfg.Hosts, func(h *ssh_config.Host) bool { return h == astHost })
-	targetCfg.Hosts = append(targetCfg.Hosts, astHost)
+	targetCfg.Hosts = append(targetCfg.Hosts, detachAlias(m.Configs[sourceFile], astHost, alias))
 
 	// Why: the target is saved first so a failed write never leaves the host in neither file.
 	if err := m.SaveFile(absTarget); err != nil {
