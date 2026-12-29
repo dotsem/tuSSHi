@@ -23,6 +23,9 @@ func (m *Manager) AddConfigFile(targetPath string) error {
 	if _, exists := m.Configs[absTarget]; exists {
 		return fmt.Errorf("config file %q already tracked", targetPath)
 	}
+	if err := requireNoFile(absTarget); err != nil {
+		return err
+	}
 
 	dir := filepath.Dir(absTarget)
 	if err := os.MkdirAll(dir, 0700); err != nil {
@@ -83,6 +86,9 @@ func (m *Manager) RenameConfigFile(oldPath, newPath string) error {
 
 	if _, exists := m.Configs[absNew]; exists {
 		return fmt.Errorf("target config file %q already exists", newPath)
+	}
+	if err := requireNoFile(absNew); err != nil {
+		return err
 	}
 
 	dir := filepath.Dir(absNew)

@@ -21,17 +21,9 @@ func (m *Manager) AddHost(targetFile string, h *Host) error {
 		absTarget = abs
 	}
 
-	cfg, exists := m.Configs[absTarget]
-	if !exists {
-		cfg = &ssh_config.Config{Hosts: []*ssh_config.Host{}}
-		m.Configs[absTarget] = cfg
-		m.FileOrder = append(m.FileOrder, absTarget)
-
-		if absTarget != m.PrimaryPath {
-			if err := m.registerInclude(absTarget); err != nil {
-				return err
-			}
-		}
+	cfg, err := m.configFor(absTarget)
+	if err != nil {
+		return err
 	}
 
 	hostBlockStr := buildHostString(h)
@@ -83,10 +75,9 @@ func (m *Manager) AddServiceHost(h *Host) error {
 		return err
 	}
 
-	primaryCfg, exists := m.Configs[m.PrimaryPath]
-	if !exists {
-		primaryCfg = &ssh_config.Config{Hosts: []*ssh_config.Host{}}
-		m.Configs[m.PrimaryPath] = primaryCfg
+	primaryCfg, err := m.configFor(m.PrimaryPath)
+	if err != nil {
+		return err
 	}
 
 	primaryCfg.Hosts = append(primaryCfg.Hosts, newASTHost)
@@ -145,48 +136,25 @@ func (m *Manager) MoveHost(alias string, targetFile string) error {
 		absTarget = abs
 	}
 
-	var foundHost *ssh_config.Host
-	var sourceFile string
-
-	for file, cfg := range m.Configs {
-		for i, astHost := range cfg.Hosts {
-			for _, pat := range astHost.Patterns {
-				if pat.String() == alias {
-					foundHost = astHost
-					sourceFile = file
-					cfg.Hosts = append(cfg.Hosts[:i], cfg.Hosts[i+1:]...)
-					break
-				}
-			}
-			if foundHost != nil {
-				break
-			}
-		}
-	}
-
-	if foundHost == nil {
+	astHost, sourceFile := m.findHostBlock(alias)
+	if astHost == nil {
 		return fmt.Errorf("host alias %q not found for move", alias)
 	}
 
-	targetCfg, exists := m.Configs[absTarget]
-	if !exists {
-		targetCfg = &ssh_config.Config{Hosts: []*ssh_config.Host{}}
-		m.Configs[absTarget] = targetCfg
-		m.FileOrder = append(m.FileOrder, absTarget)
-
-		if absTarget != m.PrimaryPath {
-			if err := m.registerInclude(absTarget); err != nil {
-				return err
-			}
-		}
-	}
-
-	targetCfg.Hosts = append(targetCfg.Hosts, foundHost)
-
-	if err := m.SaveFile(sourceFile); err != nil {
+	targetCfg, err := m.configFor(absTarget)
+	if err != nil {
 		return err
 	}
-	return m.SaveFile(absTarget)
+
+	sourceCfg := m.Configs[sourceFile]
+	sourceCfg.Hosts = slices.DeleteFunc(sourceCfg.Hosts, func(h *ssh_config.Host) bool { return h == astHost })
+	targetCfg.Hosts = append(targetCfg.Hosts, astHost)
+
+	// Why: the target is saved first so a failed write never leaves the host in neither file.
+	if err := m.SaveFile(absTarget); err != nil {
+		return err
+	}
+	return m.SaveFile(sourceFile)
 }
 
 // SaveFile serializes the specified config AST and writes it back to disk losslessly.
@@ -207,10 +175,9 @@ func (m *Manager) SaveFile(filePath string) error {
 
 // registerInclude appends an Include statement to the primary file if not already present.
 func (m *Manager) registerInclude(includePath string) error {
-	primaryCfg, exists := m.Configs[m.PrimaryPath]
-	if !exists {
-		primaryCfg = &ssh_config.Config{Hosts: []*ssh_config.Host{}}
-		m.Configs[m.PrimaryPath] = primaryCfg
+	primaryCfg, err := m.configFor(m.PrimaryPath)
+	if err != nil {
+		return err
 	}
 
 	relPath := includePath

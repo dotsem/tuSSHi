@@ -1,0 +1,45 @@
+package config
+
+import (
+	"fmt"
+	"os"
+	"slices"
+
+	"github.com/kevinburke/ssh_config"
+)
+
+// requireNoFile returns an error when something already exists at path.
+func requireNoFile(path string) error {
+	_, err := os.Lstat(path)
+	if err == nil {
+		return fmt.Errorf("file %q already exists and is not a loaded config", path)
+	}
+	if !os.IsNotExist(err) {
+		return err
+	}
+	return nil
+}
+
+// configFor returns the tracked config for path, or starts tracking an empty one and includes it in the primary.
+func (m *Manager) configFor(path string) (*ssh_config.Config, error) {
+	if cfg, exists := m.Configs[path]; exists {
+		return cfg, nil
+	}
+	// Why: an untracked file failed to parse or is not a config, saving an empty one would destroy it.
+	if err := requireNoFile(path); err != nil {
+		return nil, err
+	}
+
+	if path != m.PrimaryPath {
+		if err := m.registerInclude(path); err != nil {
+			return nil, err
+		}
+	}
+
+	cfg := &ssh_config.Config{Hosts: []*ssh_config.Host{}}
+	m.Configs[path] = cfg
+	if !slices.Contains(m.FileOrder, path) {
+		m.FileOrder = append(m.FileOrder, path)
+	}
+	return cfg, nil
+}
