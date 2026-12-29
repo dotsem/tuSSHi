@@ -37,6 +37,15 @@ func TestDeleteHostKeepsNextComment(t *testing.T) {
 	}
 }
 
+// TestDeleteOnlyHostOfNewFile verifies deleting from a config that was created in memory.
+func TestDeleteOnlyHostOfNewFile(t *testing.T) {
+	mgr := NewManager(filepath.Join(t.TempDir(), "config"))
+	require.NoError(t, mgr.Load())
+	require.NoError(t, mgr.AddHost(mgr.PrimaryPath, &Host{Alias: "a", User: "x\n# note"}))
+	require.NoError(t, mgr.DeleteHost("a"))
+	assert.Equal(t, "# note\n", readFile(t, mgr.PrimaryPath))
+}
+
 // TestMoveHostKeepsNextComment verifies that the target file only receives lines of the moved host.
 func TestMoveHostKeepsNextComment(t *testing.T) {
 	const rest = "\n# about b\nHost b\n    User y\n"

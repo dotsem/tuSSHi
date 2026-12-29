@@ -162,22 +162,3 @@ func isOption(node ssh_config.Node, key string) bool {
 	kv, ok := node.(*ssh_config.KV)
 	return ok && strings.EqualFold(kv.Key, key)
 }
-
-// detachAlias removes alias from cfg and returns a block that holds it.
-// Aliases sharing the Host line keep their options, block itself goes once no positive pattern is left.
-func detachAlias(cfg *ssh_config.Config, block *ssh_config.Host, alias string) *ssh_config.Host {
-	idx := patternIndex(block, alias)
-	remaining := slices.Delete(slices.Clone(block.Patterns), idx, idx+1)
-
-	isPositive := func(p *ssh_config.Pattern) bool { return !strings.HasPrefix(p.String(), "!") }
-	if !slices.ContainsFunc(remaining, isPositive) {
-		cfg.Hosts = slices.DeleteFunc(cfg.Hosts, func(h *ssh_config.Host) bool { return h == block })
-		return block
-	}
-
-	detached := *block
-	detached.Patterns = []*ssh_config.Pattern{block.Patterns[idx]}
-	detached.Nodes = slices.Clone(block.Nodes)
-	block.Patterns = remaining
-	return &detached
-}

@@ -153,8 +153,8 @@ func (m *Manager) loadPath(path string, depth int) error {
 	if err != nil {
 		if os.IsNotExist(err) && path == m.PrimaryPath {
 			// why: if primary file doesn't exist, we start with a clean empty config
-			m.Configs[path] = &ssh_config.Config{Hosts: []*ssh_config.Host{}}
-			return nil
+			m.Configs[path], err = emptyConfig()
+			return err
 		}
 		return err
 	}

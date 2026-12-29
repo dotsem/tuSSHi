@@ -39,6 +39,11 @@ func (m *Manager) requireUnchanged(path string) error {
 	return nil
 }
 
+// emptyConfig returns a config like the parser does for an empty file, including the implicit first block.
+func emptyConfig() (*ssh_config.Config, error) {
+	return ssh_config.DecodeBytes(nil)
+}
+
 // configFor returns the tracked config for path, or starts tracking an empty one and includes it in the primary.
 func (m *Manager) configFor(path string) (*ssh_config.Config, error) {
 	if cfg, exists := m.Configs[path]; exists {
@@ -55,7 +60,10 @@ func (m *Manager) configFor(path string) (*ssh_config.Config, error) {
 		}
 	}
 
-	cfg := &ssh_config.Config{Hosts: []*ssh_config.Host{}}
+	cfg, err := emptyConfig()
+	if err != nil {
+		return nil, err
+	}
 	m.Configs[path] = cfg
 	if !slices.Contains(m.FileOrder, path) {
 		m.FileOrder = append(m.FileOrder, path)
