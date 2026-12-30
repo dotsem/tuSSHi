@@ -78,6 +78,15 @@ func (c *moveHostCmd) Execute(ctx Context, args []string) {
 	ctx.Reload()
 }
 
+// Complete suggests config files the selected host can move to.
+func (c *moveHostCmd) Complete(ctx CompletionContext, args []string, _ string) []string {
+	selected := ctx.GetSelectedHost()
+	if selected == nil || len(args) > 0 {
+		return nil
+	}
+	return configFileNames(ctx.GetManager(), selected.SourceFile)
+}
+
 type pingHostCmd struct{}
 
 func (c *pingHostCmd) Keys() []string      { return []string{"p", "ping"} }

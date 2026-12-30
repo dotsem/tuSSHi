@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"path/filepath"
 	"slices"
 	"strings"
 	"unicode"
@@ -67,6 +68,34 @@ func completeLine(head, partial string, candidates []string) []string {
 
 func isNotSpace(r rune) bool {
 	return !unicode.IsSpace(r)
+}
+
+// configFileNames lists the tracked config files except the excluded path.
+// Why: FindConfigFile returns the first match for a name, so a shared name falls back to the full path.
+func configFileNames(mgr *config.Manager, excluded string) []string {
+	var names []string
+	for _, file := range mgr.FileOrder {
+		if file == excluded {
+			continue
+		}
+		name := filepath.Base(file)
+		if found, ok := mgr.FindConfigFile(name); !ok || found != file {
+			name = file
+		}
+		names = append(names, name)
+	}
+	return names
+}
+
+// hostAliases lists the aliases of all hosts that are not wildcard patterns.
+func hostAliases(hosts []*config.Host) []string {
+	var aliases []string
+	for _, h := range hosts {
+		if !h.IsWildcard {
+			aliases = append(aliases, h.Alias)
+		}
+	}
+	return aliases
 }
 
 // Complete returns completions for raw from the default registry.

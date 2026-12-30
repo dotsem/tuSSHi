@@ -102,6 +102,16 @@ func (c *renameConfigCmd) Execute(ctx Context, parts []string) {
 	ctx.Reload()
 }
 
+// Complete suggests the config file to rename.
+// Why: outside the 'All' tab a single argument is the new name, which has no existing value to suggest.
+func (c *renameConfigCmd) Complete(ctx CompletionContext, args []string, _ string) []string {
+	if len(args) > 0 || ctx.GetActiveTab() != tabAll {
+		return nil
+	}
+	mgr := ctx.GetManager()
+	return configFileNames(mgr, mgr.PrimaryPath)
+}
+
 type deleteConfigCmd struct{}
 
 func (c *deleteConfigCmd) Keys() []string      { return []string{"rmconf", "delete-config"} }
@@ -136,6 +146,15 @@ func (c *deleteConfigCmd) Execute(ctx Context, parts []string) {
 		}
 	}
 	ctx.Reload()
+}
+
+// Complete suggests the config file to delete.
+func (c *deleteConfigCmd) Complete(ctx CompletionContext, args []string, _ string) []string {
+	if len(args) > 0 {
+		return nil
+	}
+	mgr := ctx.GetManager()
+	return configFileNames(mgr, mgr.PrimaryPath)
 }
 
 func init() {
