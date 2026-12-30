@@ -2,11 +2,13 @@
 
 # tuSSHi
 
-[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/dotsem/tuSSHi/badges/coverage.json)](https://github.com/dotsem/tuSSHi/actions/workflows/ci.yml)
-
 tuSSHi is a terminal user interface connection manager for your standard SSH configuration files, built in Go using the Bubble Tea framework.
 
 Most SSH managers force you into using custom JSON or YAML databases, locking you into their tool and making it impossible to share host configurations with other terminal programs, Ansible scripts, or IDEs. tuSSHi takes a different approach: your standard ~/.ssh/config file remains the single source of truth.
+
+[![Go Version](https://camo.githubusercontent.com/b1ddad30f51d317e5a63be61bc4d12dce03177693984e940ef4bb7a16e2baaf3/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f476f2d312e32362b2d3030414444383f7374796c653d666c6174266c6f676f3d676f266c6f676f436f6c6f723d7768697465)](https://go.dev/)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/dotsem/tuSSHi/badges/coverage.json)](https://github.com/dotsem/tuSSHi/actions/workflows/ci.yml)
+[![License](https://camo.githubusercontent.com/789817cfd421b43af886505d2a7c2bc51d1c89b7093bc985596806b48e683984/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e73652d4d49542d677265656e3f7374796c653d666c6174)](https://github.com/dotsem/world-wide-bulb/blob/main/LICENSE)
 
 ---
 
