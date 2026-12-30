@@ -59,7 +59,7 @@ func (c *moveHostCmd) Execute(ctx Context, args []string) {
 	}
 
 	if len(args) < 2 {
-		ctx.SetError("Usage: :move <target-file-nickname>")
+		ctx.SetError("Usage: :mv <target-file-nickname>")
 		return
 	}
 
