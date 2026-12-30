@@ -1,11 +1,10 @@
 ---
-status: approved
-pr: []
+status: done
+pr: [32]
 depends: []
 supersedes: []
 superseded_by: []
 ---
-
 # 0002: Tab completion in the command line
 
 ## Why
