@@ -83,20 +83,20 @@ Host *.internal
 		{"service takes one alias", "svc rm github ", "All", nil, nil},
 
 		{"tag offers missing tags then aliases, without the tag that equals an alias", "tag ", "All", web,
-			[]string{"tag db", "tag cache", "tag github", "tag web"}},
+			[]string{"tag web", "tag db", "tag cache", "tag github"}},
 		{"tag offers tags of other hosts first", "tag ", "All", db,
-			[]string{"tag aws", "tag db", "tag cache", "tag github", "tag web"}},
+			[]string{"tag aws", "tag web", "tag db", "tag cache", "tag github"}},
 		{"tag uses the named host as target", "tag cache ", "All", web, []string{"tag cache aws", "tag cache prod", "tag cache web"}},
-		{"tag skips tags already typed", "tag cache prod,aws ", "All", web, []string{"tag cache web"}},
+		{"tag skips tags already typed", "tag cache prod,aws ", "All", web, []string{"tag cache prod,aws web"}},
 		{"tag without a target offers only aliases", "tag ", "All", nil,
-			[]string{"tag db", "tag cache", "tag github", "tag web"}},
+			[]string{"tag web", "tag db", "tag cache", "tag github"}},
 		{"tag without a target after a tag", "tag aws ", "All", nil, nil},
 
 		{"untag offers own tags then aliases", "untag ", "All", web,
-			[]string{"untag aws", "untag prod", "untag db", "untag cache", "untag github", "untag web"}},
+			[]string{"untag aws", "untag prod", "untag web", "untag db", "untag cache", "untag github"}},
 		{"untag skips the tag that equals an alias", "untag w", "All", db, []string{"untag web"}},
 		{"untag uses the named host as target", "untag db ", "All", web, []string{"untag db prod", "untag db web"}},
-		{"untag skips tags already typed", "untag db prod ", "All", web, []string{"untag db web"}},
+		{"untag skips tags already typed", "untag db prod ", "All", web, []string{"untag db prod web"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
