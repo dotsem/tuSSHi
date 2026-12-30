@@ -26,6 +26,28 @@ jobs:
       coverage-threshold-project: "1"
       coverage-target-patch: "70"
 
+  coverage-badge:
+    name: Coverage badge
+    needs: go
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # push coverage.json to the badges branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true # zizmor: ignore[artipacked] the badge action pushes with these credentials
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: go-coverage
+
+      - uses: deadnews/coverage-badge-action@bc4aaf332f25c52d1e8dd21ef9ed0b2337ad39af # v1.0.0
+        with:
+          file: coverage.out
+          type: go
+
   build:
     name: Build (${{ matrix.goos }})
     runs-on: ubuntu-latest
