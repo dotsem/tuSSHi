@@ -1,6 +1,10 @@
 package commands
 
 import (
+	"slices"
+	"strings"
+	"unicode"
+
 	"github.com/dotsem/tuSSHi/internal/config"
 )
 
@@ -19,6 +23,53 @@ type Completer interface {
 }
 
 // Complete returns the full command lines that raw can be completed to.
-func (r *Registry) Complete(_ string, _ CompletionContext) []string {
-	return nil
+func (r *Registry) Complete(raw string, ctx CompletionContext) []string {
+	head := strings.TrimRightFunc(raw, isNotSpace)
+	partial := raw[len(head):]
+
+	finished := strings.Fields(head)
+	if len(finished) == 0 {
+		return completeLine(head, partial, r.completableNames())
+	}
+
+	completer, ok := r.find(finished[0]).(Completer)
+	if !ok {
+		return nil
+	}
+	return completeLine(head, partial, completer.Complete(ctx, finished[1:], partial))
+}
+
+// completableNames lists the command keys that are longer than a single character.
+func (r *Registry) completableNames() []string {
+	var names []string
+	for _, cmd := range r.commands {
+		for _, key := range cmd.Keys() {
+			if len(key) > 1 {
+				names = append(names, key)
+			}
+		}
+	}
+	return names
+}
+
+func completeLine(head, partial string, candidates []string) []string {
+	var lines []string
+	for _, candidate := range candidates {
+		if candidate == partial || !strings.HasPrefix(candidate, partial) || strings.ContainsFunc(candidate, unicode.IsSpace) {
+			continue
+		}
+		if line := head + candidate; !slices.Contains(lines, line) {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func isNotSpace(r rune) bool {
+	return !unicode.IsSpace(r)
+}
+
+// Complete returns completions for raw from the default registry.
+func Complete(raw string, ctx CompletionContext) []string {
+	return DefaultRegistry.Complete(raw, ctx)
 }
