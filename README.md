@@ -2,6 +2,8 @@
 
 # tuSSHi
 
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/dotsem/tuSSHi/badges/coverage.json)](https://github.com/dotsem/tuSSHi/actions/workflows/ci.yml)
+
 tuSSHi is a terminal user interface connection manager for your standard SSH configuration files, built in Go using the Bubble Tea framework.
 
 Most SSH managers force you into using custom JSON or YAML databases, locking you into their tool and making it impossible to share host configurations with other terminal programs, Ansible scripts, or IDEs. tuSSHi takes a different approach: your standard ~/.ssh/config file remains the single source of truth.
