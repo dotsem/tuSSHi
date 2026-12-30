@@ -26,7 +26,7 @@ func (m *Model) View() string {
 	var showDialog bool
 	dialogWidth := min(100, m.Width-4)
 	if dialogWidth < 50 {
-		dialogWidth = max(40, m.Width-2)
+		dialogWidth = m.Width - style.Dialog.GetHorizontalBorderSize()
 	}
 
 	if m.ActiveComponent != nil {

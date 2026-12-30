@@ -19,7 +19,11 @@ func (m *Model) BuildHostForm(defaultFile string) *huh.Form {
 		Properties: make(map[string]string),
 	}
 
+	_, isConfigTab := m.Manager.Configs[defaultFile]
 	m.FormDestFile = defaultFile
+	if !isConfigTab {
+		m.FormDestFile = m.Manager.PrimaryPath
+	}
 	m.FormProxyJump = ""
 	m.FormForwardAgent = ""
 	m.FormTagsString = ""
@@ -46,7 +50,7 @@ func (m *Model) BuildHostForm(defaultFile string) *huh.Form {
 
 	var groups []*huh.Group
 
-	if m.FormAction == actionAdd && (defaultFile == tabAll || defaultFile == "") {
+	if m.FormAction == actionAdd && !isConfigTab {
 		groups = append(groups, huh.NewGroup(
 			huh.NewSelect[string]().
 				Title("Destination SSH Config File").

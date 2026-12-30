@@ -11,6 +11,8 @@ import (
 	"github.com/kevinburke/ssh_config"
 )
 
+const newConfigHeader = "# SSH config file created by tusshi\n"
+
 // AddConfigFile creates a blank SSH configuration file on disk,
 // registers it with the primary SSH config via an Include directive,
 // and maps it internally for display and interaction.
@@ -23,31 +25,22 @@ func (m *Manager) AddConfigFile(targetPath string) error {
 	if _, exists := m.Configs[absTarget]; exists {
 		return fmt.Errorf("config file %q already tracked", targetPath)
 	}
-
-	dir := filepath.Dir(absTarget)
-	if err := os.MkdirAll(dir, 0700); err != nil {
+	if err := requireNoFile(absTarget); err != nil {
+		return err
+	}
+	if err := m.requireUnchanged(m.PrimaryPath); err != nil {
 		return err
 	}
 
-	if err := os.WriteFile(absTarget, []byte("# SSH config file created by tusshi\n"), 0600); err != nil {
-		return err
-	}
-
-	f, err := os.Open(filepath.Clean(absTarget))
+	cfg, err := ssh_config.Decode(strings.NewReader(newConfigHeader))
 	if err != nil {
 		return err
 	}
-	defer func() {
-		_ = f.Close()
-	}()
-
-	cfg, err := ssh_config.Decode(f)
-	if err != nil {
-		return err
-	}
-
 	m.Configs[absTarget] = cfg
 	m.FileOrder = append(m.FileOrder, absTarget)
+	if err := m.SaveFile(absTarget); err != nil {
+		return err
+	}
 
 	if absTarget != m.PrimaryPath {
 		if err := m.registerInclude(absTarget); err != nil {
@@ -84,6 +77,14 @@ func (m *Manager) RenameConfigFile(oldPath, newPath string) error {
 	if _, exists := m.Configs[absNew]; exists {
 		return fmt.Errorf("target config file %q already exists", newPath)
 	}
+	if !isSameFile(absOld, absNew) {
+		if err := requireNoFile(absNew); err != nil {
+			return err
+		}
+	}
+	if err := m.requireUnchanged(m.PrimaryPath); err != nil {
+		return err
+	}
 
 	dir := filepath.Dir(absNew)
 	if err := os.MkdirAll(dir, 0700); err != nil {
@@ -96,6 +97,8 @@ func (m *Manager) RenameConfigFile(oldPath, newPath string) error {
 
 	delete(m.Configs, absOld)
 	m.Configs[absNew] = cfg
+	m.contents[absNew] = m.contents[absOld]
+	delete(m.contents, absOld)
 
 	for i, f := range m.FileOrder {
 		if f == absOld {
@@ -152,11 +155,18 @@ func (m *Manager) DeleteConfigFile(targetPath string) error {
 		}
 	}
 
+	if err := m.requireUnchanged(m.PrimaryPath); err != nil {
+		return err
+	}
+	if err := m.requireUnchanged(absTarget); err != nil && !os.IsNotExist(err) {
+		return err
+	}
 	if err := os.Remove(absTarget); err != nil && !os.IsNotExist(err) {
 		return err
 	}
 
 	delete(m.Configs, absTarget)
+	delete(m.contents, absTarget)
 
 	for i, f := range m.FileOrder {
 		if f == absTarget {

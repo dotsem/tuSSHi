@@ -191,22 +191,15 @@ func (m *Model) connectSelectedHost() (tea.Model, tea.Cmd) {
 }
 
 func deleteWordBackwards(ti *textinput.Model) {
-	val := ti.Value()
+	runes := []rune(ti.Value())
 	pos := ti.Position()
-	if pos == 0 || len(val) == 0 {
+	if pos == 0 || len(runes) == 0 {
 		return
 	}
 
-	left := strings.TrimRight(val[:pos], " ")
-	lastSpace := strings.LastIndex(left, " ")
+	left := strings.TrimRight(string(runes[:pos]), " ")
+	kept := left[:strings.LastIndex(left, " ")+1]
 
-	var newVal string
-	if lastSpace == -1 {
-		newVal = val[pos:]
-		ti.SetCursor(0)
-	} else {
-		newVal = left[:lastSpace+1] + val[pos:]
-		ti.SetCursor(lastSpace + 1)
-	}
-	ti.SetValue(newVal)
+	ti.SetCursor(len([]rune(kept)))
+	ti.SetValue(kept + string(runes[pos:]))
 }

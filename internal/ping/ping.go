@@ -18,12 +18,7 @@ func Ping(target, port string, timeout time.Duration) Result {
 	if port == "" {
 		port = "22"
 	}
-	var address string
-	if strings.Contains(target, ":") && !strings.HasPrefix(target, "[") {
-		address = "[" + target + "]:" + port
-	} else {
-		address = net.JoinHostPort(target, port)
-	}
+	address := net.JoinHostPort(strings.Trim(target, "[]"), port)
 
 	start := time.Now()
 	conn, err := net.DialTimeout("tcp", address, timeout)

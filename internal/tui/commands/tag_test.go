@@ -16,29 +16,40 @@ type mockContext struct {
 	alertText    string
 	errorText    string
 	reloaded     bool
+	activeTab    string
+	calls        []string
 	selectedHost *config.Host
 	mgr          *config.Manager
 }
 
-func (m *mockContext) Quit()                                         {}
-func (m *mockContext) OpenHelp()                                     {}
-func (m *mockContext) OpenForm(_ string)                             {}
-func (m *mockContext) SetAlert(text string)                          { m.alertText = text }
-func (m *mockContext) SetError(text string)                          { m.errorText = text }
-func (m *mockContext) AddToast(_ components.ToastAction, _ string)   {}
-func (m *mockContext) Reload()                                       { m.reloaded = true }
-func (m *mockContext) GetActiveTab() string                          { return "All" }
-func (m *mockContext) SetActiveTab(_ string)                         {}
-func (m *mockContext) OpenServiceForm(_ string, _ *config.Host)      {}
-func (m *mockContext) OpenServiceEdit(_ string)                      {}
-func (m *mockContext) DeleteService(_ string)                        {}
-func (m *mockContext) OpenServices()                                 {}
-func (m *mockContext) OpenAgentPicker()                              {}
+func (m *mockContext) Quit()                                          { m.record("quit") }
+func (m *mockContext) OpenHelp()                                      { m.record("help") }
+func (m *mockContext) OpenForm(action string)                         { m.record("form " + action) }
+func (m *mockContext) SetAlert(text string)                           { m.alertText = text }
+func (m *mockContext) SetError(text string)                           { m.errorText = text }
+func (m *mockContext) AddToast(_ components.ToastAction, text string) { m.record("toast " + text) }
+func (m *mockContext) Reload()                                        { m.reloaded = true }
+func (m *mockContext) SetActiveTab(tab string)                        { m.activeTab = tab }
+func (m *mockContext) OpenServiceForm(action string, _ *config.Host) {
+	m.record("service form " + action)
+}
+func (m *mockContext) OpenServiceEdit(alias string)                  { m.record("service edit " + alias) }
+func (m *mockContext) DeleteService(alias string)                    { m.record("service delete " + alias) }
+func (m *mockContext) OpenServices()                                 { m.record("services") }
+func (m *mockContext) OpenAgentPicker()                              { m.record("agent") }
 func (m *mockContext) GetSelectedHost() *config.Host                 { return m.selectedHost }
 func (m *mockContext) GetManager() *config.Manager                   { return m.mgr }
 func (m *mockContext) Confirm(_, _ string, _ bool, onConfirm func()) { onConfirm() }
-func (m *mockContext) PingHost(_ *config.Host)                       {}
-func (m *mockContext) PingAll()                                      {}
+func (m *mockContext) PingHost(h *config.Host)                       { m.record("ping " + h.Alias) }
+func (m *mockContext) PingAll()                                      { m.record("ping all") }
+
+func (m *mockContext) record(call string) { m.calls = append(m.calls, call) }
+func (m *mockContext) GetActiveTab() string {
+	if m.activeTab == "" {
+		return "All"
+	}
+	return m.activeTab
+}
 
 func TestTagCommand(t *testing.T) {
 	tmpDir := t.TempDir()

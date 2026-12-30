@@ -24,7 +24,7 @@ func CheckAuth(alias string) AuthResult {
 		"-o", "BatchMode=yes",
 		"-o", "ConnectTimeout=5",
 		"-o", "StrictHostKeyChecking=accept-new",
-		alias,
+		"--", alias,
 	)
 
 	var stderr strings.Builder
@@ -36,7 +36,7 @@ func CheckAuth(alias string) AuthResult {
 	}
 
 	var exitErr *exec.ExitError
-	if errors.As(err, &exitErr) && exitErr.ExitCode() != 255 {
+	if errors.As(err, &exitErr) && exitErr.Exited() && exitErr.ExitCode() != 255 {
 		return AuthResult{OK: true}
 	}
 
