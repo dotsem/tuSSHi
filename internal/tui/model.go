@@ -11,6 +11,7 @@ import (
 
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 )
 
 // Mode represents the current keyboard input navigation focus state.
@@ -40,6 +41,7 @@ type Model struct {
 	Mode         Mode
 	SearchInput  textinput.Model
 	CommandInput textinput.Model
+	completion   *completionCycle
 
 	// Dimensions
 	Width  int
@@ -121,6 +123,9 @@ func NewModel(mgr *config.Manager) *Model {
 	cmdIn := textinput.New()
 	cmdIn.Placeholder = "command..."
 	cmdIn.Prompt = ":"
+	cmdIn.ShowSuggestions = true
+	cmdIn.PlaceholderStyle = lipgloss.NewStyle().Foreground(theme.Global.Muted)
+	cmdIn.CompletionStyle = cmdIn.PlaceholderStyle
 
 	m := &Model{
 		Manager:      mgr,

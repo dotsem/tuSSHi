@@ -18,4 +18,7 @@ const (
 	KeyPing    = "p"
 	KeyPingAll = "P"
 	KeyCopy    = "c"
+
+	KeyComplete     = "tab"
+	KeyCompletePrev = "shift+tab"
 )

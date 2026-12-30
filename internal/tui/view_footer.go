@@ -4,6 +4,7 @@ import (
 	"github.com/dotsem/tuSSHi/internal/tui/style"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // renderFooter generates alert banners and context-aware keyboard mappings.
@@ -18,7 +19,7 @@ func (m *Model) renderFooter(width int) string {
 	var cmdBar string
 	switch m.Mode {
 	case ModeCommand:
-		cmdBar = m.CommandInput.View()
+		cmdBar = ansi.Truncate(m.CommandInput.View(), width, "")
 	case ModeSearch:
 		cmdBar = style.NormalPrompt.Render("[Search] ") + getSearchShortcuts(width)
 	default:
