@@ -68,9 +68,7 @@ func (m *Model) handleNormalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, textinput.Blink
 
 	case utils.MatchesMultipleStringOptions(msg.String(), constants.KeyCommand):
-		m.Mode = ModeCommand
-		m.CommandInput.SetValue("")
-		m.CommandInput.Focus()
+		m.openCommandPrompt()
 		return m, textinput.Blink
 
 	case utils.MatchesMultipleStringOptions(msg.String(), constants.KeyAdd):
@@ -171,11 +169,15 @@ func (m *Model) handleCommandKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.CommandInput.Blur()
 		m.CommandInput.SetValue("")
 		return m.executeCommand(rawCmd)
+	case constants.KeyComplete:
+		m.cycleCompletion(1)
+		return m, nil
+	case constants.KeyCompletePrev:
+		m.cycleCompletion(-1)
+		return m, nil
 	}
 
-	var cmdCmd tea.Cmd
-	m.CommandInput, cmdCmd = m.CommandInput.Update(msg)
-	return m, cmdCmd
+	return m, m.updateCommandInput(msg)
 }
 
 func (m *Model) connectSelectedHost() (tea.Model, tea.Cmd) {

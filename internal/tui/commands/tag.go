@@ -50,6 +50,14 @@ func (c *tagCmd) Execute(ctx Context, parts []string) {
 	ctx.Reload()
 }
 
+// Complete suggests tags the target host lacks, then aliases to target another host.
+func (c *tagCmd) Complete(ctx CompletionContext, args []string, _ string) []string {
+	hosts := ctx.GetManager().GetHosts()
+	return completeTags(ctx, hosts, args, func(target *config.Host) []string {
+		return excluding(allTags(hosts), target.Tags)
+	})
+}
+
 type untagCmd struct{}
 
 func (c *untagCmd) Keys() []string { return []string{"untag"} }
@@ -95,6 +103,14 @@ func (c *untagCmd) Execute(ctx Context, parts []string) {
 		ctx.SetAlert(fmt.Sprintf("Removed tags from %q.", targetHost.Alias))
 	}
 	ctx.Reload()
+}
+
+// Complete suggests tags of the target host, then aliases to target another host.
+func (c *untagCmd) Complete(ctx CompletionContext, args []string, _ string) []string {
+	hosts := ctx.GetManager().GetHosts()
+	return completeTags(ctx, hosts, args, func(target *config.Host) []string {
+		return target.Tags
+	})
 }
 
 func resolveTargetHostAndTags(mgr *config.Manager, selectedHost *config.Host, args []string) (*config.Host, []string) {

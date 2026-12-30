@@ -119,6 +119,8 @@ Type a colon (:) in normal mode to open the command prompt. The following comman
 * :help (or :h or :?): Open the interactive help overlay showing available commands.
 * :quit (or :q): Exit the application.
 
+While typing, a dimmed suggestion completes command names, config files, tags and aliases. Press Tab to insert it, and Tab or Shift+Tab again to step through the other matches. The up and down arrows change the suggestion before it is inserted.
+
 ---
 
 ## Technical Limitations

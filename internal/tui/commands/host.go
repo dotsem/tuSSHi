@@ -59,7 +59,7 @@ func (c *moveHostCmd) Execute(ctx Context, args []string) {
 	}
 
 	if len(args) < 2 {
-		ctx.SetError("Usage: :move <target-file-nickname>")
+		ctx.SetError("Usage: :mv <target-file-nickname>")
 		return
 	}
 
@@ -76,6 +76,15 @@ func (c *moveHostCmd) Execute(ctx Context, args []string) {
 		ctx.SetAlert(fmt.Sprintf("Moved %q to %s.", selected.Alias, filepath.Base(matchedFile)))
 	}
 	ctx.Reload()
+}
+
+// Complete suggests config files the selected host can move to.
+func (c *moveHostCmd) Complete(ctx CompletionContext, args []string, _ string) []string {
+	selected := ctx.GetSelectedHost()
+	if selected == nil || len(args) > 0 {
+		return nil
+	}
+	return configFileNames(ctx.GetManager(), selected.SourceFile)
 }
 
 type pingHostCmd struct{}

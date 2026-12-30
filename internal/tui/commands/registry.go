@@ -52,17 +52,24 @@ func (r *Registry) Dispatch(raw string, ctx Context) error {
 		return nil
 	}
 
-	key := parts[0]
+	cmd := r.find(parts[0])
+	if cmd == nil {
+		return fmt.Errorf("unknown command: %s", parts[0])
+	}
+	cmd.Execute(ctx, parts)
+	return nil
+}
+
+// find returns the command registered under key, or nil.
+func (r *Registry) find(key string) Command {
 	for _, cmd := range r.commands {
 		for _, k := range cmd.Keys() {
 			if key == strings.TrimSpace(k) {
-				cmd.Execute(ctx, parts)
-				return nil
+				return cmd
 			}
 		}
 	}
-
-	return fmt.Errorf("unknown command: %s", key)
+	return nil
 }
 
 // DefaultRegistry is the central command registry instance.

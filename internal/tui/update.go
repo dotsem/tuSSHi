@@ -129,9 +129,7 @@ func (m *Model) handleUpdate(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.SearchInput, searchCmd = m.SearchInput.Update(msg)
 		return m, searchCmd
 	case ModeCommand:
-		var cmdCmd tea.Cmd
-		m.CommandInput, cmdCmd = m.CommandInput.Update(msg)
-		return m, cmdCmd
+		return m, m.updateCommandInput(msg)
 	}
 
 	return m, nil
